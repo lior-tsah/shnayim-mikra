@@ -1,5 +1,6 @@
-import { memo, useEffect, useState } from 'react'
+import { Fragment, memo, useEffect, useState } from 'react'
 import { letters } from './calendar.js'
+import { INVERTED_NUN, sections, toStam } from './stam.js'
 
 const books = new Map()
 function fetchBook(book) {
@@ -54,17 +55,57 @@ function Targum({ text }) {
     i % 2 && /[נס]"[אי]/.test(part) ? <span key={i} className="variant">{part}</span> : part)
 }
 
-export const Verse = memo(function Verse({ row, newChapter }) {
+// Torah scroll text. The scroll font has no inverted nun, so it is drawn as a mirrored nun.
+function Stam({ text }) {
+  return text.split(INVERTED_NUN).map((part, i) => i === 0 ? part : (
+    <Fragment key={i}><span className="nun" role="img" aria-label="נו״ן הפוכה" title="נו״ן הפוכה">נ</span>{part}</Fragment>
+  ))
+}
+
+export const Verse = memo(function Verse({ row, newChapter, stam }) {
   const [c, v, mikra, targum] = row
+  const line = stam
+    ? <p className="mikra stam"><Stam text={toStam(mikra)} /></p>
+    : <p className="mikra"><Mikra text={mikra} /></p>
   return (
-    <li className="verse">
+    <li className="verse" data-ref={`${c}:${v}`}>
       {newChapter && <h3 className="chapter">פרק {letters(c)}</h3>}
       <span className="num">{letters(v)}</span>
       <div>
-        <p className="mikra"><Mikra text={mikra} /></p>
-        <p className="mikra"><Mikra text={mikra} /></p>
+        {line}
+        {line}
         <p className="targum" lang="arc"><Targum text={targum} /></p>
       </div>
     </li>
+  )
+})
+
+/*
+ * The Torah alone, as running text. An open section starts a new line and a closed section leaves a gap in the line.
+ * In the printed text each chapter has a heading and each verse a small number; in the scroll's script neither.
+ */
+export const Flow = memo(function Flow({ verses, stam }) {
+  const blocks = []
+  let line = []
+  const close = () => { if (line.length) blocks.push(line); line = [] }
+  verses.forEach(([c, v, mikra], i) => {
+    const ref = `${c}:${v}`
+    if (!stam && (i === 0 || v === 1)) { close(); blocks.push(c) }
+    line.push(stam
+      ? <span key={ref} className="at" data-ref={ref} />
+      : <span key={ref} className="vnum" data-ref={ref}>{letters(v)}</span>)
+    sections(mikra).forEach(([text, mark], j) => {
+      if (text) line.push(<Fragment key={`${ref}/${j}`}>{stam ? <Stam text={toStam(text)} /> : <Mikra text={text} />} </Fragment>)
+      if (mark === 'ס') line.push(<Fragment key={`${ref}/${j}ס`}><span className="setuma" role="img" aria-label="פרשה סתומה" /> </Fragment>)
+      if (mark === 'פ') close()
+    })
+  })
+  close()
+  return (
+    <div className={stam ? 'flow stam' : 'flow'}>
+      {blocks.map((b, i) => typeof b === 'number'
+        ? <h3 key={i} className="chapter">פרק {letters(b)}</h3>
+        : <p key={i} className="para">{b}</p>)}
+    </div>
   )
 })

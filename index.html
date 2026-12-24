@@ -12,6 +12,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="שניים מקרא">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+// Set the chosen theme before the first paint, so a dark page does not flash white
+try {
+  var t = JSON.parse(localStorage.getItem('shnayim-mikra/settings/v1') || '{}').theme
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
+} catch (e) {}
+</script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">

@@ -1,4 +1,5 @@
 @font-face{font-family:"Taamey D";src:url(./fonts/Taamey_D.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Stam Ashkenaz CLM";src:url(./fonts/StamAshkenazCLM.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Frank Ruhl Libre";font-weight:400;src:url(./fonts/frank-ruhl-libre-hebrew-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Frank Ruhl Libre";font-weight:800;src:url(./fonts/frank-ruhl-libre-hebrew-800-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Plex Hebrew";font-weight:400;src:url(./fonts/ibm-plex-sans-hebrew-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F;font-display:swap}
@@ -28,6 +29,8 @@ a{color:inherit}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .bar button{padding:0 14px;border:1px solid #ffffff80;border-radius:4px}
 .bar button:hover{background:#ffffff1f}
+.actions{display:flex;gap:8px}
+.bar .theme{display:grid;place-items:center;width:44px;padding:0}
 .title{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;margin-block:20px 24px}
 h1{font:800 clamp(56px,13vw,96px)/1.15 "Frank Ruhl Libre",serif}
 h1.long{font-size:clamp(34px,7.5vw,64px)}
@@ -55,10 +58,12 @@ main{max-width:820px;margin:auto;padding:28px max(16px,var(--safe-r)) 40px max(1
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .head h2{font:800 36px/1.1 "Frank Ruhl Libre",serif}
 .head p,.note{color:var(--soft)}
-.tools{display:flex;gap:12px;align-items:center}
-.sizes{display:flex;border:1px solid var(--line);border-radius:4px}
-.sizes button{width:48px}.sizes button+button{border-inline-start:1px solid var(--line)}
-.sizes button:not(:disabled):hover{background:var(--tint)}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sizes,.choice{display:flex;border:1px solid var(--line);border-radius:4px}
+.sizes button{width:48px}.sizes button+button,.choice button+button{border-inline-start:1px solid var(--line)}
+.sizes button:not(:disabled):hover,.choice button:not([aria-pressed=true]):hover{background:var(--tint)}
+.choice button{padding:0 12px;white-space:nowrap}
+.choice button[aria-pressed=true]{background:var(--act);color:var(--on-act);cursor:default}
 .mark{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600}
 .mark input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
 .box{display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--act);border-radius:4px;color:var(--on-act)}
@@ -71,6 +76,16 @@ main{max-width:820px;margin:auto;padding:28px max(16px,var(--safe-r)) 40px max(1
 .mikra{font:var(--size)/1.75 "Taamey D","SBL Hebrew","Times New Roman",serif}
 .mikra+.mikra{margin-top:.15em}
 .targum{font:calc(var(--size)*.92)/1.65 "Frank Ruhl Libre","Times New Roman",serif;color:var(--purple);margin-top:.35em}
+/* The scroll's letters are drawn larger than printed ones: a smaller size on the same line height evens them out */
+.mikra.stam,.flow.stam .para{font-family:"Stam Ashkenaz CLM","Taamey D",serif;font-size:calc(var(--size)*.86);line-height:calc(var(--size)*1.75)}
+.nun{display:inline-block;transform:scaleX(-1)}
+/* The Torah alone, running on as in a printed chumash or in the scroll */
+.flow{padding-top:18px}
+.flow .chapter:not(:first-child){margin-top:24px}
+.para{font:var(--size)/1.75 "Taamey D","SBL Hebrew","Times New Roman",serif;text-align:justify}
+.para+.para{margin-top:.45em}
+.vnum{font:600 .5em/1 "Plex Hebrew",Arial,sans-serif;color:var(--soft);vertical-align:.5em;margin-inline-end:.3em}
+.setuma{display:inline-block;width:2.5em}
 .ketiv,.break{color:var(--soft);font-size:.75em}
 .variant{color:var(--soft);font-size:.8em}
 .end{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:32px}
@@ -108,6 +123,9 @@ input[type=radio]{width:18px;height:18px;accent-color:var(--act)}
   .columns{padding-inline:2px}.col{padding-inline:3px}.columns li{flex-basis:41px}
   .name{font-size:13px}.lines{height:76px}.roller{width:10px}
   .verse{grid-template-columns:1.8em minmax(0,1fr)}
+  /* Three modes side by side do not fit a phone on one line: they share the width and wrap inside */
+  .tools>.choice{width:100%}
+  .choice button{flex:1 1 0;white-space:normal;line-height:1.25;padding:4px 8px}
   /* The portion list fills the screen, like a native sheet */
   dialog{width:100%;height:100%;max-width:none;max-height:none;border-radius:0}
   .sheet header{padding-top:calc(10px + var(--safe-t))}

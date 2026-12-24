@@ -5,8 +5,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
  * They are always kept in this browser. When the app is opened as a claude.ai artifact they are
  * also kept in the reader's private area of the artifact's database, so devices stay in step.
  * On a conflict the newer mark wins.
+ * Each reading mode keeps its own marks. Those of "שניים מקרא ואחד תרגום" stay where the marks were kept before
+ * there were modes; those of "מקרא בלבד" have a key and a private list of their own.
  */
-const KEY = 'shnayim-mikra/marks/v1'
+const STORES = {
+  shnayim: { key: 'shnayim-mikra/marks/v1', path: (user) => `data/users/${user}` },
+  mikra: { key: 'shnayim-mikra/marks-mikra/v1', path: (user) => `data/users/${user}/lists/mikra` },
+}
+const READING_ID = /^\d+(-\d+)+$/
 
 export function load(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback } catch { return fallback }
@@ -25,7 +31,8 @@ function newer(a = {}, b = {}) {
 const same = (a = {}, b = {}) =>
   Object.keys({ ...a, ...b }).every((n) => a[n]?.t === b[n]?.t && a[n]?.on === b[n]?.on)
 
-export function useProgress() {
+export function useProgress(mode) {
+  const { key: KEY, path } = STORES[mode]
   const [marks, setMarks] = useState(() => load(KEY, {}))
   const latest = useRef(marks)
   const remote = useRef(null)
@@ -35,7 +42,7 @@ export function useProgress() {
     latest.current = next
     save(KEY, next)
     setMarks(next)
-  }, [])
+  }, [KEY])
 
   const push = useCallback((id) => {
     const col = remote.current
@@ -53,10 +60,10 @@ export function useProgress() {
       const [db, user] = await Promise.all([claude.use('db'), claude.use('user')])
       const id = db && user ? await user.id() : null
       if (!id || gone) return
-      const col = db.collection(`data/users/${id}`)
+      const col = db.collection(path(id))
       stop = col.onSnapshot((snap) => {
         const stored = {}
-        snap.docs.forEach((d) => { stored[d.id] = d.data()?.marks ?? {} })
+        snap.docs.forEach((d) => { if (READING_ID.test(d.id)) stored[d.id] = d.data()?.marks ?? {} })
         const next = { ...latest.current }
         for (const k of Object.keys(stored)) next[k] = newer(next[k], stored[k])
         commit(next)
@@ -67,7 +74,7 @@ export function useProgress() {
       }, () => { /* keep working from this browser */ })
     })().catch(() => {})
     return () => { gone = true; stop?.() }
-  }, [commit, push])
+  }, [commit, push, path])
 
   // Another tab of the same browser
   useEffect(() => {
@@ -78,7 +85,7 @@ export function useProgress() {
     }
     addEventListener('storage', onStorage)
     return () => removeEventListener('storage', onStorage)
-  }, [])
+  }, [KEY])
 
   const setMark = useCallback((id, n, on) => {
     const all = latest.current

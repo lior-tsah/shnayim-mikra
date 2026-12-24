@@ -1,0 +1,21 @@
+StamAshkenazCLM.woff2 is Stam Ashkenaz CLM from the Culmus project, version 0.140
+(https://culmus.sourceforge.io, https://sourceforge.net/projects/culmus/files/culmus/0.140/).
+It is StamAshkenazCLM.ttf from that package, unaltered, stored in the WOFF2 format.
+
+COPYRIGHT
+
+    Stam Ashkenaz font is copyright 2007-2010 by Yoram Gnat (yoram.gnat@gmail.com).
+
+LICENSE
+
+    Distributed under the terms of GNU General Public License version 2
+    (see GPL-2.0.txt in this folder, or http://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
+
+    As a special exception, if you create a document which uses this font, and
+    embed this font or unaltered portions of this font into the document, this
+    font does not by itself cause the resulting document to be covered by the
+    GNU General Public License. This exception does not however invalidate any
+    other reasons why the document might be covered by the GNU General Public
+    License. If you modify this font, you may extend this exception to your
+    version of the font, but you are not obligated to do so. If you do not wish
+    to do so, delete this exception statement from your version.
